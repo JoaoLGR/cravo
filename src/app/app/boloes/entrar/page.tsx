@@ -1,9 +1,8 @@
-import { UserPlus } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AutoJoinPool } from "@/components/domain/auto-join-pool";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { joinPoolAction } from "@/lib/pools/actions";
 
 export default function JoinPoolPage({
@@ -48,10 +47,9 @@ export default function JoinPoolPage({
               defaultValue={searchParams?.codigo || ""}
               className="uppercase"
             />
-            <Button type="submit">
-              <UserPlus className="h-4 w-4" />
+            <SubmitButton icon="userPlus" pendingLabel="Entrando no bolão">
               Entrar no bolão
-            </Button>
+            </SubmitButton>
           </form>
         </CardContent>
       </Card>

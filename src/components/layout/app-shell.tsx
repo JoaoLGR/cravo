@@ -66,6 +66,7 @@ export function AppShell({
                 title="Sair da conta?"
                 description="Você será desconectado deste dispositivo e precisará entrar novamente para acessar seus bolões."
                 confirmLabel="Sair"
+                pendingLabel="Saindo"
                 icon="logout"
                 variant="ghost"
                 confirmVariant="destructive"

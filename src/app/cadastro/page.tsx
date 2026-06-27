@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { UserPlus } from "lucide-react";
 import { AuthShell } from "@/components/layout/auth-shell";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { signUpAction } from "@/lib/auth/actions";
 
 export default function SignUpPage({
@@ -37,10 +36,9 @@ export default function SignUpPage({
           minLength={8}
           autoComplete="new-password"
         />
-        <Button type="submit">
-          <UserPlus className="h-4 w-4" />
+        <SubmitButton icon="userPlus" pendingLabel="Criando conta">
           Criar conta
-        </Button>
+        </SubmitButton>
       </form>
       <p className="mt-4 text-sm text-brand-muted">
         Já tem conta?{" "}

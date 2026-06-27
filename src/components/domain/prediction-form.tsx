@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { LoadingIcon } from "@/components/ui/loading-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 export function PredictionForm({
@@ -27,7 +28,7 @@ export function PredictionForm({
   const [awayScore, setAwayScore] = useState(initialAwayScore ?? 0);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isSaving, setIsSaving] = useState(false);
 
   async function submitPrediction(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,7 +40,9 @@ export function PredictionForm({
       return;
     }
 
-    startTransition(async () => {
+    setIsSaving(true);
+
+    try {
       const response = await fetch(
         `/api/pools/${poolId}/fixtures/${fixtureId}/predictions`,
         {
@@ -63,7 +66,9 @@ export function PredictionForm({
 
       setSaved(true);
       router.refresh();
-    });
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -83,7 +88,7 @@ export function PredictionForm({
             min={0}
             value={homeScore}
             onChange={(event) => setHomeScore(Number(event.target.value))}
-            disabled={disabled || isPending}
+            disabled={disabled || isSaving}
             className="h-12 w-full min-w-0 rounded-lg border border-brand-border bg-white px-3 text-center font-display text-xl font-bold text-brand-navy outline-none focus:border-brand-green focus:ring-2 focus:ring-green-100 dark:bg-slate-950/70 dark:focus:ring-green-900/40"
           />
         </label>
@@ -95,14 +100,23 @@ export function PredictionForm({
             min={0}
             value={awayScore}
             onChange={(event) => setAwayScore(Number(event.target.value))}
-            disabled={disabled || isPending}
+            disabled={disabled || isSaving}
             className="h-12 w-full min-w-0 rounded-lg border border-brand-border bg-white px-3 text-center font-display text-xl font-bold text-brand-navy outline-none focus:border-brand-green focus:ring-2 focus:ring-green-100 dark:bg-slate-950/70 dark:focus:ring-green-900/40"
           />
         </label>
       </div>
-      <Button disabled={disabled || isPending} type="submit" className="w-full">
-        <Save className="h-4 w-4" />
-        {isPending ? "Salvando" : "Salvar palpite"}
+      <Button
+        disabled={disabled || isSaving}
+        type="submit"
+        className="w-full"
+        aria-busy={isSaving}
+      >
+        {isSaving ? (
+          <LoadingIcon className="h-4 w-4" />
+        ) : (
+          <Save className="h-4 w-4" />
+        )}
+        {isSaving ? "Salvando" : "Salvar palpite"}
       </Button>
     </form>
   );

@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { LoadingIcon } from "@/components/ui/loading-state";
 
 export function AutoJoinPool({
   inviteCode,
@@ -56,7 +56,7 @@ export function AutoJoinPool({
 
   return (
     <div className="flex items-center gap-3 rounded-lg border border-brand-border bg-white/90 p-4 text-sm font-semibold text-brand-navy shadow-soft dark:bg-slate-900/80">
-      <Loader2 className="h-4 w-4 animate-spin text-brand-green" />
+      <LoadingIcon className="h-4 w-4 text-brand-green" />
       Entrando no bolão...
     </div>
   );

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Clock, Edit3, Eye, Landmark, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { LoadingIcon } from "@/components/ui/loading-state";
 import {
   FixtureStatusBadge,
   PredictionResultBadge,
@@ -58,7 +59,7 @@ export function MatchCard({
   );
   const [isEditing, setIsEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     setPrediction(fixture.my_prediction || null);
@@ -92,7 +93,9 @@ export function MatchCard({
       return;
     }
 
-    startTransition(async () => {
+    setIsSaving(true);
+
+    try {
       const response = await fetch(
         `/api/pools/${poolId}/fixtures/${fixture.id}/predictions`,
         {
@@ -116,7 +119,9 @@ export function MatchCard({
       setPrediction(payload.prediction);
       setIsEditing(false);
       router.refresh();
-    });
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -158,7 +163,7 @@ export function MatchCard({
                 min={0}
                 value={homeScore}
                 onChange={(event) => setHomeScore(Number(event.target.value))}
-                disabled={isPending}
+                disabled={isSaving}
                 className="h-11 w-full rounded-lg border border-brand-green bg-white text-center font-display text-xl font-bold text-brand-navy outline-none focus:ring-2 focus:ring-green-100 dark:bg-slate-900 dark:focus:ring-green-900/40 sm:h-12 sm:text-2xl"
               />
               <span className="font-display text-lg font-bold text-brand-navy">x</span>
@@ -169,7 +174,7 @@ export function MatchCard({
                 min={0}
                 value={awayScore}
                 onChange={(event) => setAwayScore(Number(event.target.value))}
-                disabled={isPending}
+                disabled={isSaving}
                 className="h-11 w-full rounded-lg border border-brand-border bg-white text-center font-display text-xl font-bold text-brand-navy outline-none focus:border-brand-green focus:ring-2 focus:ring-green-100 dark:bg-slate-900 dark:focus:ring-green-900/40 sm:h-12 sm:text-2xl"
               />
             </div>
@@ -218,14 +223,17 @@ export function MatchCard({
                   variant="primary"
                   size="sm"
                   onClick={() => (isEditing ? savePrediction() : setIsEditing(true))}
-                  disabled={isPending}
+                  disabled={isSaving}
+                  aria-busy={isSaving}
                 >
-                  {isEditing ? (
+                  {isSaving ? (
+                    <LoadingIcon className="h-4 w-4" />
+                  ) : isEditing ? (
                     <Check className="h-4 w-4" />
                   ) : (
                     <Edit3 className="h-4 w-4" />
                   )}
-                  {isPending ? "Salvando" : isEditing ? "Confirmar" : prediction ? "Editar" : "Palpitar"}
+                  {isSaving ? "Salvando" : isEditing ? "Confirmar" : prediction ? "Editar" : "Palpitar"}
                 </Button>
               ) : (
                 <Button asChild variant="secondary" size="sm">

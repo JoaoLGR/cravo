@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Download, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadingIcon } from "@/components/ui/loading-state";
 import type { RankingRow } from "@/types/domain";
 
 function roundedRect(
@@ -139,13 +140,16 @@ export function ShareRankingImage({
       size="sm"
       onClick={generateImage}
       disabled={isGenerating || rows.length === 0}
+      aria-busy={isGenerating}
     >
-      {typeof navigator !== "undefined" && "share" in navigator ? (
+      {isGenerating ? (
+        <LoadingIcon className="h-4 w-4" />
+      ) : typeof navigator !== "undefined" && "share" in navigator ? (
         <Share2 className="h-4 w-4" />
       ) : (
         <Download className="h-4 w-4" />
       )}
-      {isGenerating ? "Gerando" : "Compartilhar imagem"}
+      {isGenerating ? "Gerando imagem" : "Compartilhar imagem"}
     </Button>
   );
 }

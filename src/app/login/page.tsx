@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { LogIn } from "lucide-react";
 import { AuthShell } from "@/components/layout/auth-shell";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ErrorMessage } from "@/components/ui/error-message";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { signInAction } from "@/lib/auth/actions";
 
 export default function LoginPage({
@@ -29,10 +28,9 @@ export default function LoginPage({
           required
           autoComplete="current-password"
         />
-        <Button type="submit">
-          <LogIn className="h-4 w-4" />
+        <SubmitButton icon="logIn" pendingLabel="Entrando">
           Entrar
-        </Button>
+        </SubmitButton>
       </form>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
         <Link className="font-semibold text-brand-green" href="/cadastro">

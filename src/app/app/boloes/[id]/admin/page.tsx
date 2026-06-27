@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import {
@@ -101,10 +102,9 @@ export default async function PoolAdminPage({
                 />
                 Forçar sincronização
               </label>
-              <Button type="submit">
-                <RefreshCw className="h-4 w-4" />
+              <SubmitButton icon="refreshCw" pendingLabel="Sincronizando">
                 Sincronizar
-              </Button>
+              </SubmitButton>
             </form>
             <div className="mt-4 rounded-lg bg-slate-50 p-3 text-sm text-brand-muted">
               Última atualização:{" "}
@@ -133,6 +133,7 @@ export default async function PoolAdminPage({
                 title="Finalizar este bolão?"
                 description="Novos palpites e novas entradas serão bloqueados. Essa ação deve ser feita apenas quando a disputa realmente acabou."
                 confirmLabel="Sim, finalizar"
+                pendingLabel="Finalizando"
                 icon="shieldAlert"
                 variant="destructive"
               />
@@ -176,6 +177,7 @@ export default async function PoolAdminPage({
                     title="Remover participante?"
                     description={`Você vai remover ${member.name} deste bolão. A pessoa não poderá mais palpitar enquanto estiver removida.`}
                     confirmLabel="Sim, remover"
+                    pendingLabel="Removendo"
                     icon="userMinus"
                     variant="secondary"
                     confirmVariant="destructive"

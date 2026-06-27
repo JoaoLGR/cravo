@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, Link2, Share2, UserPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadingIcon } from "@/components/ui/loading-state";
 import { copyToClipboard } from "@/lib/browser/copy-to-clipboard";
+
+type BusyAction = "code" | "link" | "share";
 
 export function InvitePoolButton({
   poolName,
@@ -15,6 +18,7 @@ export function InvitePoolButton({
   const [open, setOpen] = useState(false);
   const [inviteUrl, setInviteUrl] = useState("");
   const [copied, setCopied] = useState<"code" | "link" | null>(null);
+  const [busyAction, setBusyAction] = useState<BusyAction | null>(null);
 
   useEffect(() => {
     setInviteUrl(
@@ -24,32 +28,55 @@ export function InvitePoolButton({
     );
   }, [inviteCode]);
 
-  async function copyText(value: string, kind: "code" | "link") {
-    const copiedToClipboard = await copyToClipboard(value);
+  function markCopied(kind: "code" | "link") {
+    setCopied(kind);
+    window.setTimeout(() => setCopied(null), 1600);
+  }
 
-    if (copiedToClipboard) {
-      setCopied(kind);
-      window.setTimeout(() => setCopied(null), 1600);
+  async function copyText(value: string, kind: "code" | "link") {
+    setBusyAction(kind);
+
+    try {
+      const copiedToClipboard = await copyToClipboard(value);
+
+      if (copiedToClipboard) {
+        markCopied(kind);
+      }
+    } finally {
+      setBusyAction(null);
     }
   }
 
   async function shareInvite() {
-    if (navigator.share && inviteUrl) {
-      try {
-        await navigator.share({
-          title: `Convite para ${poolName}`,
-          text: `Entre no bolão ${poolName} no Cravô.`,
-          url: inviteUrl,
-        });
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") {
+    if (!inviteUrl && !inviteCode) return;
+
+    setBusyAction("share");
+
+    try {
+      if (navigator.share && inviteUrl) {
+        try {
+          await navigator.share({
+            title: `Convite para ${poolName}`,
+            text: `Entre no bolão ${poolName} no Cravô.`,
+            url: inviteUrl,
+          });
           return;
+        } catch (error) {
+          if (error instanceof DOMException && error.name === "AbortError") {
+            return;
+          }
         }
       }
-    }
 
-    await copyText(inviteUrl || inviteCode, inviteUrl ? "link" : "code");
+      const kind = inviteUrl ? "link" : "code";
+      const copiedToClipboard = await copyToClipboard(inviteUrl || inviteCode);
+
+      if (copiedToClipboard) {
+        markCopied(kind);
+      }
+    } finally {
+      setBusyAction(null);
+    }
   }
 
   return (
@@ -106,30 +133,46 @@ export function InvitePoolButton({
                   type="button"
                   variant="secondary"
                   onClick={() => copyText(inviteCode, "code")}
+                  disabled={busyAction !== null}
+                  aria-busy={busyAction === "code"}
                 >
-                  {copied === "code" ? (
+                  {busyAction === "code" ? (
+                    <LoadingIcon className="h-4 w-4" />
+                  ) : copied === "code" ? (
                     <Check className="h-4 w-4" />
                   ) : (
                     <Copy className="h-4 w-4" />
                   )}
-                  Código
+                  {busyAction === "code" ? "Copiando" : "Código"}
                 </Button>
                 <Button
                   type="button"
                   variant="secondary"
                   onClick={() => copyText(inviteUrl, "link")}
-                  disabled={!inviteUrl}
+                  disabled={!inviteUrl || busyAction !== null}
+                  aria-busy={busyAction === "link"}
                 >
-                  {copied === "link" ? (
+                  {busyAction === "link" ? (
+                    <LoadingIcon className="h-4 w-4" />
+                  ) : copied === "link" ? (
                     <Check className="h-4 w-4" />
                   ) : (
                     <Link2 className="h-4 w-4" />
                   )}
-                  Link
+                  {busyAction === "link" ? "Copiando" : "Link"}
                 </Button>
-                <Button type="button" onClick={shareInvite} disabled={!inviteUrl}>
-                  <Share2 className="h-4 w-4" />
-                  Compartilhar
+                <Button
+                  type="button"
+                  onClick={shareInvite}
+                  disabled={!inviteUrl || busyAction !== null}
+                  aria-busy={busyAction === "share"}
+                >
+                  {busyAction === "share" ? (
+                    <LoadingIcon className="h-4 w-4" />
+                  ) : (
+                    <Share2 className="h-4 w-4" />
+                  )}
+                  {busyAction === "share" ? "Compartilhando" : "Compartilhar"}
                 </Button>
               </div>
             </div>

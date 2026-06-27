@@ -2,8 +2,10 @@
 
 import { useId, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
+import { useFormStatus } from "react-dom";
 import { LogOut, ShieldAlert, UserMinus } from "lucide-react";
 import { Button, type ButtonProps } from "@/components/ui/button";
+import { LoadingIcon } from "@/components/ui/loading-state";
 
 const icons = {
   logout: LogOut,
@@ -18,6 +20,7 @@ export function ConfirmSubmitButton({
   title,
   description,
   confirmLabel,
+  pendingLabel = "Processando",
   cancelLabel = "Cancelar",
   icon,
   variant = "primary",
@@ -30,6 +33,7 @@ export function ConfirmSubmitButton({
   title: string;
   description: string;
   confirmLabel: string;
+  pendingLabel?: string;
   cancelLabel?: string;
   icon?: ConfirmIconName;
   variant?: ButtonProps["variant"];
@@ -40,11 +44,14 @@ export function ConfirmSubmitButton({
 }) {
   const [open, setOpen] = useState(false);
   const formRef = useRef<HTMLFormElement | null>(null);
+  const { pending } = useFormStatus();
   const titleId = useId();
   const descriptionId = useId();
   const Icon = icon ? icons[icon] : null;
 
   function openConfirmation(event: MouseEvent<HTMLButtonElement>) {
+    if (pending) return;
+
     formRef.current = event.currentTarget.form;
     setOpen(true);
   }
@@ -78,6 +85,7 @@ export function ConfirmSubmitButton({
           <Button
             type="button"
             variant="secondary"
+            disabled={pending}
             onClick={() => setOpen(false)}
           >
             {cancelLabel}
@@ -85,10 +93,16 @@ export function ConfirmSubmitButton({
           <Button
             type="button"
             variant={confirmVariant || variant}
+            disabled={pending}
+            aria-busy={pending}
             onClick={submitOriginalForm}
           >
-            {Icon ? <Icon className="h-4 w-4" /> : null}
-            {confirmLabel}
+            {pending ? (
+              <LoadingIcon className="h-4 w-4" />
+            ) : Icon ? (
+              <Icon className="h-4 w-4" />
+            ) : null}
+            {pending ? pendingLabel : confirmLabel}
           </Button>
         </div>
       </div>
@@ -103,10 +117,22 @@ export function ConfirmSubmitButton({
         size={size}
         className={className}
         title={titleOnly ? buttonLabel : undefined}
+        disabled={pending}
+        aria-busy={pending}
         onClick={openConfirmation}
       >
-        {Icon ? <Icon className="h-4 w-4" /> : null}
-        {titleOnly ? <span className="sr-only">{buttonLabel}</span> : buttonLabel}
+        {pending ? (
+          <LoadingIcon className="h-4 w-4" />
+        ) : Icon ? (
+          <Icon className="h-4 w-4" />
+        ) : null}
+        {titleOnly ? (
+          <span className="sr-only">{pending ? pendingLabel : buttonLabel}</span>
+        ) : pending ? (
+          pendingLabel
+        ) : (
+          buttonLabel
+        )}
       </Button>
 
       {modal && typeof document !== "undefined"

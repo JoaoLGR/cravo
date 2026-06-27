@@ -1,9 +1,8 @@
-import { PlusCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { createPoolAction } from "@/lib/pools/actions";
 import { getReferenceOptions } from "@/lib/data/app-data";
 import { formatCompetitionName } from "@/lib/display-names";
@@ -65,10 +64,9 @@ export default async function NewPoolPage({
                 </option>
               ))}
             </Select>
-            <Button type="submit">
-              <PlusCircle className="h-4 w-4" />
+            <SubmitButton icon="plusCircle" pendingLabel="Criando bolão">
               Criar bolão
-            </Button>
+            </SubmitButton>
           </form>
         </CardContent>
       </Card>
